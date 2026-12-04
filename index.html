@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>STAR STRIKER - Tap Shooting</title>
+  <title>STAR STRIKER: OVERDRIVE</title>
   <style>
     * {
       box-sizing: border-box;
@@ -14,7 +14,7 @@
     body {
       margin: 0;
       padding: 0;
-      background: #05070d;
+      background: #03050a;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -29,632 +29,1291 @@
       max-width: 480px;
       height: 100%;
       max-height: 820px;
-      box-shadow: 0 0 30px rgba(0, 170, 255, 0.25);
+      box-shadow: 0 0 45px rgba(0, 190, 255, 0.3);
+      background: #060a14;
     }
     canvas {
       display: block;
       width: 100%;
       height: 100%;
-      background: radial-gradient(circle at center, #0d152a 0%, #05070d 100%);
+    }
+    .ui-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px;
+    }
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(4, 7, 16, 0.88);
+      backdrop-filter: blur(5px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      pointer-events: auto;
+      text-align: center;
+      z-index: 10;
+    }
+    .overlay.active {
+      display: flex;
+    }
+    h1 {
+      margin: 0 0 4px;
+      font-size: 28px;
+      letter-spacing: 2px;
+      color: #00f0ff;
+      text-shadow: 0 0 18px rgba(0, 240, 255, 0.6);
+    }
+    .subtitle {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-bottom: 14px;
+    }
+    .ship-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      width: 100%;
+      margin-bottom: 14px;
+    }
+    .ship-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+      padding: 10px 6px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .ship-card.selected {
+      border-color: #00f0ff;
+      background: rgba(0, 240, 255, 0.15);
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.25);
+    }
+    .ship-name {
+      font-weight: 700;
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+    .ship-desc {
+      font-size: 10px;
+      color: #cbd5e1;
+      line-height: 1.35;
+    }
+    .upgrade-box {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 16px;
+    }
+    .upgrade-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 4px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 12px;
+    }
+    .upgrade-row:last-child {
+      border-bottom: none;
+    }
+    button {
+      background: linear-gradient(135deg, #00b4d8, #0077b6);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    button:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+    .btn-start {
+      width: 100%;
+      padding: 14px;
+      font-size: 16px;
+      background: linear-gradient(135deg, #00f5d4, #00bbf9);
+      color: #041019;
+      border-radius: 12px;
+      letter-spacing: 1px;
+    }
+    .hud-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      font-size: 13px;
+      font-weight: 700;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+    }
+    .hud-sub {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+    .hud-controls {
+      display: flex;
+      gap: 6px;
+      pointer-events: auto;
+    }
+    .mini-btn {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 6px 9px;
+      border-radius: 8px;
+      font-size: 12px;
+    }
+    .od-bar-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .od-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #38bdf8;
+      text-shadow: 0 1px 4px #000;
+    }
+    .od-track {
+      width: 65%;
+      height: 7px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .od-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #00f0ff, #f472b6, #fbbf24);
+      transition: width 0.1s linear;
     }
   </style>
 </head>
 <body>
   <div id="gameWrapper">
     <canvas id="gameCanvas"></canvas>
+
+    <div class="ui-layer">
+      <div class="hud-top">
+        <div>
+          <div id="hudScore">SCORE: 0</div>
+          <div class="hud-sub" id="hudWave">WAVE 1 | CR: 0</div>
+        </div>
+        <div style="text-align: right;">
+          <div id="hudHp">❤️❤️❤️</div>
+          <div class="hud-sub" id="hudBomb">BOMB: 1 [B]</div>
+          <div class="hud-controls" style="margin-top: 6px; justify-content: flex-end;">
+            <button class="mini-btn" id="btnBomb" title="メガボム">💣</button>
+            <button class="mini-btn" id="btnMute" title="ミュート">🔊</button>
+            <button class="mini-btn" id="btnPause" title="一時停止">⏸️</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="od-bar-wrap">
+        <div class="od-label" id="odLabel">OVERDRIVE 0% (GRAZE & KILL TO CHARGE)</div>
+        <div class="od-track">
+          <div class="od-fill" id="odFill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- タイトル＆格納庫 -->
+    <div class="overlay active" id="titleOverlay">
+      <h1>STAR STRIKER</h1>
+      <div class="subtitle">OVERDRIVE EDITION — かすり(GRAZE)でゲージ加速</div>
+
+      <div class="ship-grid" id="shipGrid"></div>
+
+      <div class="upgrade-box">
+        <div style="font-size: 12px; color: #38bdf8; font-weight: 700; margin-bottom: 4px;">
+          HANGAR UPGRADE (<span id="hangarCredits">0</span> CR)
+        </div>
+        <div class="upgrade-row">
+          <span>攻撃力 Lv.<span id="lvPower">1</span></span>
+          <button id="buyPower">強化 (150 CR)</button>
+        </div>
+        <div class="upgrade-row">
+          <span>連射性能 Lv.<span id="lvRate">1</span></span>
+          <button id="buyRate">強化 (150 CR)</button>
+        </div>
+        <div class="upgrade-row">
+          <span>初期ボム Lv.<span id="lvBomb">1</span></span>
+          <button id="buyBomb">強化 (200 CR)</button>
+        </div>
+      </div>
+
+      <button class="btn-start" id="startBtn">LAUNCH MISSION</button>
+    </div>
+
+    <!-- ポーズ画面 -->
+    <div class="overlay" id="pauseOverlay">
+      <h1>PAUSED</h1>
+      <div class="subtitle">ミッション一時停止中</div>
+      <button class="btn-start" id="resumeBtn" style="margin-bottom: 10px;">RESUME</button>
+      <button class="btn-start" id="quitBtn" style="background: rgba(255,255,255,0.12); color: #fff;">ABORT TO HANGAR</button>
+    </div>
+
+    <!-- ゲームオーバー画面 -->
+    <div class="overlay" id="gameOverOverlay">
+      <h1 style="color: #fb7185;">MISSION FAILED</h1>
+      <div id="finalStats" style="margin: 14px 0 20px; font-size: 14px; line-height: 1.8;"></div>
+      <button class="btn-start" id="retryBtn">RETURN TO HANGAR</button>
+    </div>
   </div>
 
   <script>
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
-
-    // 論理解像度（スマホ・タブレット縦画面最適化）
     const W = 400;
     const H = 680;
     canvas.width = W;
     canvas.height = H;
 
-    // ゲーム状態管理
-    let gameState = 'TITLE'; // TITLE, PLAYING, GAMEOVER
-    let score = 0;
-    let highScore = Number(localStorage.getItem('starStrikerHighScore')) || 0;
-    let wave = 1;
-    let frame = 0;
-    let shakeTime = 0;
-
-    // プレイヤー設定
-    const player = {
-      x: W / 2,
-      y: H - 90,
-      radius: 16,
-      hp: 3,
-      maxHp: 3,
-      invincible: 0,
-      powerTimer: 0,
-      fireCooldown: 0
+    const SHIPS = {
+      striker: {
+        id: 'striker',
+        name: 'STRIKER-01',
+        desc: '3WAY弾\nバランス型',
+        color: '#00f0ff',
+        hp: 3,
+        speedMult: 1.0,
+        fireInterval: 9
+      },
+      phantom: {
+        id: 'phantom',
+        name: 'PHANTOM-X',
+        desc: '追尾ミサイル\n超高速移動',
+        color: '#c084fc',
+        hp: 3,
+        speedMult: 1.3,
+        fireInterval: 8
+      },
+      aegis: {
+        id: 'aegis',
+        name: 'AEGIS-H',
+        desc: '高威力ビーム\n重装甲 HP4',
+        color: '#34d399',
+        hp: 4,
+        speedMult: 0.9,
+        fireInterval: 10
+      }
     };
 
-    // オブジェクト配列
+    const saveData = JSON.parse(localStorage.getItem('starStrikerODSave') || '{}');
+    const state = {
+      mode: 'TITLE', // TITLE, PLAYING, PAUSED, GAMEOVER
+      selectedShip: saveData.selectedShip && SHIPS[saveData.selectedShip] ? saveData.selectedShip : 'striker',
+      credits: Number(saveData.credits) || 0,
+      highScore: Number(saveData.highScore) || 0,
+      upgrades: {
+        power: Number(saveData.upgrades?.power) || 1,
+        rate: Number(saveData.upgrades?.rate) || 1,
+        bomb: Number(saveData.upgrades?.bomb) || 1
+      },
+      score: 0,
+      wave: 1,
+      frame: 0,
+      shake: 0,
+      flash: 0,
+      combo: 0,
+      comboTimer: 0,
+      grazeCount: 0,
+      odGauge: 0,      // 0 ~ 100
+      odTimer: 0,      // オーバードライブ残りフレーム
+      boss: null,
+      nextBossWave: 3,
+      warning: 0,
+      muted: false
+    };
+
+    function persistSave() {
+      localStorage.setItem('starStrikerODSave', JSON.stringify({
+        selectedShip: state.selectedShip,
+        credits: state.credits,
+        highScore: state.highScore,
+        upgrades: state.upgrades
+      }));
+    }
+
+    // --- サウンドエンジン ---
+    const Sound = {
+      ctx: null,
+      bgmTimer: null,
+      step: 0,
+      init() {
+        if (!this.ctx) {
+          this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+        if (!this.bgmTimer) this.startBgm();
+      },
+      tone(f1, f2, dur, type = 'sine', vol = 0.08) {
+        if (state.muted || !this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(f1, this.ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(20, f2), this.ctx.currentTime + dur);
+        gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + dur);
+      },
+      startBgm() {
+        const baseNotes = [110, 110, 146.83, 110, 164.81, 146.83, 130.81, 98];
+        const bossNotes = [98, 103.83, 98, 130.81, 98, 103.83, 146.83, 138.59];
+        this.bgmTimer = setInterval(() => {
+          if (state.mode !== 'PLAYING' || state.muted || !this.ctx) return;
+          const seq = state.boss ? bossNotes : baseNotes;
+          const n = seq[this.step % seq.length];
+          this.tone(n, n, 0.14, state.odTimer > 0 ? 'sawtooth' : 'triangle', 0.028);
+          this.step++;
+        }, 170);
+      },
+      shoot() { this.tone(840, 250, 0.06, 'triangle', 0.04); },
+      hit() { this.tone(340, 120, 0.05, 'square', 0.028); },
+      graze() { this.tone(1200, 1800, 0.06, 'sine', 0.045); },
+      explode() { this.tone(150, 32, 0.24, 'sawtooth', 0.11); },
+      bomb() { this.tone(240, 28, 0.55, 'sawtooth', 0.16); },
+      damage() { this.tone(140, 38, 0.32, 'sawtooth', 0.15); },
+      powerup() { this.tone(587, 1046, 0.16, 'sine', 0.09); },
+      overdrive() {
+        this.tone(440, 880, 0.2, 'sawtooth', 0.1);
+        setTimeout(() => this.tone(659, 1318, 0.25, 'sawtooth', 0.1), 100);
+      }
+    };
+
+    const player = {
+      x: W / 2,
+      y: H - 95,
+      vx: 0,
+      r: 12,
+      grazeR: 30,
+      hp: 3,
+      maxHp: 3,
+      bombs: 1,
+      inv: 0,
+      spreadTimer: 0,
+      cd: 0
+    };
+
     let bullets = [];
+    let enemyBullets = [];
     let enemies = [];
     let particles = [];
     let items = [];
-    let stars = [];
+    let texts = [];
+    const stars = Array.from({ length: 85 }, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      s: Math.random() * 2 + 0.5,
+      v: Math.random() * 2.5 + 0.6,
+      a: Math.random() * 0.65 + 0.25
+    }));
 
-    // 背景の星を初期化
-    for (let i = 0; i < 65; i++) {
-      stars.push({
-        x: Math.random() * W,
-        y: Math.random() * H,
-        size: Math.random() * 2 + 0.5,
-        speed: Math.random() * 2.2 + 0.5,
-        alpha: Math.random() * 0.7 + 0.3
+    // --- UI制御 ---
+    const titleOverlay = document.getElementById('titleOverlay');
+    const pauseOverlay = document.getElementById('pauseOverlay');
+    const gameOverOverlay = document.getElementById('gameOverOverlay');
+    const shipGrid = document.getElementById('shipGrid');
+
+    function renderHangar() {
+      shipGrid.innerHTML = '';
+      Object.values(SHIPS).forEach(ship => {
+        const el = document.createElement('div');
+        el.className = 'ship-card' + (state.selectedShip === ship.id ? ' selected' : '');
+        el.innerHTML = `<div class="ship-name" style="color:${ship.color}">${ship.name}</div><div class="ship-desc">${ship.desc.replace('\n', '<br>')}</div>`;
+        el.onclick = () => {
+          state.selectedShip = ship.id;
+          persistSave();
+          renderHangar();
+        };
+        shipGrid.appendChild(el);
       });
+
+      document.getElementById('hangarCredits').textContent = state.credits;
+      document.getElementById('lvPower').textContent = state.upgrades.power;
+      document.getElementById('lvRate').textContent = state.upgrades.rate;
+      document.getElementById('lvBomb').textContent = state.upgrades.bomb;
+
+      const costP = state.upgrades.power * 150;
+      const costR = state.upgrades.rate * 150;
+      const costB = state.upgrades.bomb * 200;
+
+      const btnP = document.getElementById('buyPower');
+      const btnR = document.getElementById('buyRate');
+      const btnB = document.getElementById('buyBomb');
+
+      btnP.textContent = `強化 (${costP} CR)`;
+      btnR.textContent = `強化 (${costR} CR)`;
+      btnB.textContent = `強化 (${costB} CR)`;
+
+      btnP.disabled = state.credits < costP;
+      btnR.disabled = state.credits < costR;
+      btnB.disabled = state.credits < costB;
     }
 
-    // タッチ・マウス操作管理
-    let isPointerDown = false;
-    let lastPointerX = 0;
-    let lastPointerY = 0;
+    document.getElementById('buyPower').onclick = () => {
+      const cost = state.upgrades.power * 150;
+      if (state.credits >= cost) {
+        state.credits -= cost;
+        state.upgrades.power++;
+        Sound.powerup();
+        persistSave();
+        renderHangar();
+      }
+    };
+    document.getElementById('buyRate').onclick = () => {
+      const cost = state.upgrades.rate * 150;
+      if (state.credits >= cost) {
+        state.credits -= cost;
+        state.upgrades.rate++;
+        Sound.powerup();
+        persistSave();
+        renderHangar();
+      }
+    };
+    document.getElementById('buyBomb').onclick = () => {
+      const cost = state.upgrades.bomb * 200;
+      if (state.credits >= cost) {
+        state.credits -= cost;
+        state.upgrades.bomb++;
+        Sound.powerup();
+        persistSave();
+        renderHangar();
+      }
+    };
 
-    function getCanvasCoords(clientX, clientY) {
+    function startMission() {
+      Sound.init();
+      const ship = SHIPS[state.selectedShip];
+      state.mode = 'PLAYING';
+      state.score = 0;
+      state.wave = 1;
+      state.frame = 0;
+      state.shake = 0;
+      state.flash = 0;
+      state.combo = 0;
+      state.comboTimer = 0;
+      state.grazeCount = 0;
+      state.odGauge = 0;
+      state.odTimer = 0;
+      state.boss = null;
+      state.nextBossWave = 3;
+      state.warning = 0;
+
+      player.x = W / 2;
+      player.y = H - 95;
+      player.vx = 0;
+      player.hp = ship.hp;
+      player.maxHp = ship.hp;
+      player.bombs = state.upgrades.bomb;
+      player.inv = 60;
+      player.spreadTimer = 0;
+      player.cd = 0;
+
+      bullets = [];
+      enemyBullets = [];
+      enemies = [];
+      particles = [];
+      items = [];
+      texts = [];
+
+      titleOverlay.classList.remove('active');
+      pauseOverlay.classList.remove('active');
+      gameOverOverlay.classList.remove('active');
+    }
+
+    document.getElementById('startBtn').onclick = startMission;
+    document.getElementById('retryBtn').onclick = () => {
+      gameOverOverlay.classList.remove('active');
+      titleOverlay.classList.add('active');
+      state.mode = 'TITLE';
+      renderHangar();
+    };
+
+    function togglePause() {
+      if (state.mode === 'PLAYING') {
+        state.mode = 'PAUSED';
+        pointerDown = false;
+        pauseOverlay.classList.add('active');
+      } else if (state.mode === 'PAUSED') {
+        state.mode = 'PLAYING';
+        pauseOverlay.classList.remove('active');
+      }
+    }
+
+    document.getElementById('btnPause').onclick = togglePause;
+    document.getElementById('resumeBtn').onclick = togglePause;
+    document.getElementById('quitBtn').onclick = () => {
+      pauseOverlay.classList.remove('active');
+      titleOverlay.classList.add('active');
+      state.mode = 'TITLE';
+      renderHangar();
+    };
+
+    function addOverdrive(amount) {
+      if (state.odTimer > 0) return;
+      state.odGauge = Math.min(100, state.odGauge + amount);
+      if (state.odGauge >= 100) {
+        state.odGauge = 0;
+        state.odTimer = 360; // 6秒間オーバードライブ発動
+        state.flash = 0.65;
+        state.shake = 14;
+        enemyBullets = [];
+        Sound.overdrive();
+        addText(player.x, player.y - 34, 'OVERDRIVE ACTIVATED!', '#fbbf24', 17);
+      }
+    }
+
+    function defeatBoss(b) {
+      Sound.explode();
+      state.shake = 28;
+      state.flash = 0.75;
+      enemyBullets = [];
+      const bonus = 2500 * state.wave;
+      state.score += bonus;
+      state.credits += 150 * state.wave;
+      spawnExplosion(b.x, b.y, '#fb7185', 50);
+      addText(b.x, b.y, `BOSS DESTROYED! +${bonus}`, '#fbbf24', 17);
+      items.push({ x: b.x - 18, y: b.y, r: 13, vy: 2, type: 'S', color: '#34d399' });
+      items.push({ x: b.x + 18, y: b.y, r: 13, vy: 2, type: 'B', color: '#fbbf24' });
+      state.boss = null;
+      state.nextBossWave += 3;
+    }
+
+    function useBomb() {
+      if (state.mode !== 'PLAYING' || player.bombs <= 0) return;
+      player.bombs--;
+      Sound.bomb();
+      state.flash = 0.85;
+      state.shake = 22;
+      enemyBullets = [];
+
+      enemies.forEach(e => {
+        state.score += e.score;
+        state.credits += 15;
+        spawnExplosion(e.x, e.y, e.color, 16);
+      });
+      enemies = [];
+
+      if (state.boss) {
+        state.boss.hp -= 40 + state.upgrades.power * 12;
+        spawnExplosion(state.boss.x, state.boss.y, '#fbbf24', 30);
+        if (state.boss.hp <= 0) defeatBoss(state.boss);
+      }
+      addText(player.x, player.y - 30, 'MEGA BOMB!', '#fbbf24', 18);
+    }
+
+    document.getElementById('btnBomb').onclick = useBomb;
+    document.getElementById('btnMute').onclick = e => {
+      state.muted = !state.muted;
+      e.target.textContent = state.muted ? '🔇' : '🔊';
+    };
+
+    // --- 入力制御 ---
+    let pointerDown = false;
+    let lastX = 0;
+    let lastY = 0;
+
+    function toCanvas(cx, cy) {
       const rect = canvas.getBoundingClientRect();
       return {
-        x: (clientX - rect.left) * (W / rect.width),
-        y: (clientY - rect.top) * (H / rect.height)
+        x: (cx - rect.left) * (W / rect.width),
+        y: (cy - rect.top) * (H / rect.height)
       };
     }
 
-    function handleStart(clientX, clientY) {
-      const pos = getCanvasCoords(clientX, clientY);
-      if (gameState === 'TITLE' || gameState === 'GAMEOVER') {
-        startGame();
-        return;
-      }
-      isPointerDown = true;
-      lastPointerX = pos.x;
-      lastPointerY = pos.y;
-    }
-
-    function handleMove(clientX, clientY) {
-      if (!isPointerDown || gameState !== 'PLAYING') return;
-      const pos = getCanvasCoords(clientX, clientY);
-      // 指の移動量（相対移動）で自機を動かすため、指で自機が隠れない
-      const dx = pos.x - lastPointerX;
-      const dy = pos.y - lastPointerY;
-      player.x = Math.max(22, Math.min(W - 22, player.x + dx * 1.15));
-      player.y = Math.max(60, Math.min(H - 30, player.y + dy * 1.15));
-      lastPointerX = pos.x;
-      lastPointerY = pos.y;
-    }
-
-    function handleEnd() {
-      isPointerDown = false;
-    }
-
-    // タッチイベント
     canvas.addEventListener('touchstart', e => {
       e.preventDefault();
-      if (e.touches.length > 0) {
-        handleStart(e.touches[0].clientX, e.touches[0].clientY);
-      }
+      if (state.mode !== 'PLAYING' || !e.touches[0]) return;
+      const p = toCanvas(e.touches[0].clientX, e.touches[0].clientY);
+      pointerDown = true;
+      lastX = p.x;
+      lastY = p.y;
     }, { passive: false });
 
     canvas.addEventListener('touchmove', e => {
       e.preventDefault();
-      if (e.touches.length > 0) {
-        handleMove(e.touches[0].clientX, e.touches[0].clientY);
-      }
+      if (!pointerDown || state.mode !== 'PLAYING' || !e.touches[0]) return;
+      const p = toCanvas(e.touches[0].clientX, e.touches[0].clientY);
+      const sp = SHIPS[state.selectedShip].speedMult;
+      const dx = (p.x - lastX) * 1.15 * sp;
+      const dy = (p.y - lastY) * 1.15 * sp;
+      player.vx = dx;
+      player.x = Math.max(20, Math.min(W - 20, player.x + dx));
+      player.y = Math.max(60, Math.min(H - 28, player.y + dy));
+      lastX = p.x;
+      lastY = p.y;
     }, { passive: false });
 
     canvas.addEventListener('touchend', e => {
       e.preventDefault();
-      handleEnd();
+      pointerDown = false;
+      player.vx = 0;
     });
 
-    // マウスイベント（PC確認用）
-    canvas.addEventListener('mousedown', e => handleStart(e.clientX, e.clientY));
-    window.addEventListener('mousemove', e => handleMove(e.clientX, e.clientY));
-    window.addEventListener('mouseup', handleEnd);
+    canvas.addEventListener('mousedown', e => {
+      if (state.mode !== 'PLAYING') return;
+      const p = toCanvas(e.clientX, e.clientY);
+      pointerDown = true;
+      lastX = p.x;
+      lastY = p.y;
+    });
+    window.addEventListener('mousemove', e => {
+      if (!pointerDown || state.mode !== 'PLAYING') return;
+      const p = toCanvas(e.clientX, e.clientY);
+      const sp = SHIPS[state.selectedShip].speedMult;
+      const dx = (p.x - lastX) * 1.15 * sp;
+      const dy = (p.y - lastY) * 1.15 * sp;
+      player.vx = dx;
+      player.x = Math.max(20, Math.min(W - 20, player.x + dx));
+      player.y = Math.max(60, Math.min(H - 28, player.y + dy));
+      lastX = p.x;
+      lastY = p.y;
+    });
+    window.addEventListener('mouseup', () => {
+      pointerDown = false;
+      player.vx = 0;
+    });
 
-    // キーボード操作も併用可能
     const keys = {};
     window.addEventListener('keydown', e => {
       keys[e.code] = true;
-      if ((e.code === 'Space' || e.code === 'Enter') && gameState !== 'PLAYING') {
-        startGame();
-      }
+      if (e.code === 'KeyB') useBomb();
+      if (e.code === 'Escape' || e.code === 'KeyP') togglePause();
     });
-    window.addEventListener('keyup', e => keys[e.code] = false);
+    window.addEventListener('keyup', e => { keys[e.code] = false; });
 
-    function startGame() {
-      gameState = 'PLAYING';
-      score = 0;
-      wave = 1;
-      frame = 0;
-      shakeTime = 0;
-      player.x = W / 2;
-      player.y = H - 90;
-      player.hp = player.maxHp;
-      player.invincible = 60;
-      player.powerTimer = 0;
-      player.fireCooldown = 0;
-      bullets = [];
-      enemies = [];
-      particles = [];
-      items = [];
+    // --- エフェクト・弾発射 ---
+    function addText(x, y, text, color = '#fff', size = 13) {
+      texts.push({ x, y, text, color, size, life: 1, vy: -1.2 });
     }
 
-    // 爆発エフェクト生成
-    function createExplosion(x, y, color, count = 16) {
+    function spawnExplosion(x, y, color, count = 16) {
       for (let i = 0; i < count; i++) {
-        const angle = Math.random() * Math.PI * 2;
-        const speed = Math.random() * 4.5 + 1;
+        const a = Math.random() * Math.PI * 2;
+        const v = Math.random() * 4.5 + 1;
         particles.push({
-          x,
-          y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          life: 1.0,
+          x, y,
+          vx: Math.cos(a) * v,
+          vy: Math.sin(a) * v,
+          life: 1,
           decay: Math.random() * 0.03 + 0.02,
-          size: Math.random() * 3.5 + 1.5,
+          r: Math.random() * 3.5 + 1.5,
           color
         });
       }
     }
 
-    // 弾の発射
-    function firePlayerBullets() {
-      if (player.fireCooldown > 0) return;
-      player.fireCooldown = player.powerTimer > 0 ? 7 : 9;
+    function fireWeapon() {
+      if (player.cd > 0) return;
+      const ship = SHIPS[state.selectedShip];
+      const isOD = state.odTimer > 0;
+      const baseCd = Math.max(4, ship.fireInterval - Math.floor((state.upgrades.rate - 1) * 0.8));
+      player.cd = isOD ? 4 : (player.spreadTimer > 0 ? Math.max(3, baseCd - 2) : baseCd);
+      const dmg = (1 + (state.upgrades.power - 1) * 0.45) * (isOD ? 1.45 : 1.0);
+      Sound.shoot();
 
-      // 中央のメインショット
-      bullets.push({ x: player.x, y: player.y - 18, vx: 0, vy: -11, r: 4, color: '#00f0ff' });
-
-      // パワーアップ中は3-WAYショット
-      if (player.powerTimer > 0) {
-        bullets.push({ x: player.x - 10, y: player.y - 10, vx: -1.8, vy: -10.5, r: 3.5, color: '#66ff99' });
-        bullets.push({ x: player.x + 10, y: player.y - 10, vx: 1.8, vy: -10.5, r: 3.5, color: '#66ff99' });
+      if (ship.id === 'striker' || isOD) {
+        bullets.push({ x: player.x, y: player.y - 18, vx: 0, vy: -13, r: 4.5, dmg, color: isOD ? '#fbbf24' : '#00f0ff', homing: false });
+        if (player.spreadTimer > 0 || isOD) {
+          bullets.push({ x: player.x - 10, y: player.y - 10, vx: -2.2, vy: -12, r: 3.8, dmg, color: '#34d399', homing: false });
+          bullets.push({ x: player.x + 10, y: player.y - 10, vx: 2.2, vy: -12, r: 3.8, dmg, color: '#34d399', homing: false });
+        }
+        if (isOD) {
+          bullets.push({ x: player.x - 16, y: player.y - 6, vx: -4.2, vy: -11, r: 3.5, dmg: dmg * 0.8, color: '#f472b6', homing: true });
+          bullets.push({ x: player.x + 16, y: player.y - 6, vx: 4.2, vy: -11, r: 3.5, dmg: dmg * 0.8, color: '#f472b6', homing: true });
+        }
+      } else if (ship.id === 'phantom') {
+        bullets.push({ x: player.x - 8, y: player.y - 14, vx: -1.4, vy: -11.5, r: 3.6, dmg: dmg * 0.82, color: '#c084fc', homing: true });
+        bullets.push({ x: player.x + 8, y: player.y - 14, vx: 1.4, vy: -11.5, r: 3.6, dmg: dmg * 0.82, color: '#c084fc', homing: true });
+      } else if (ship.id === 'aegis') {
+        bullets.push({ x: player.x, y: player.y - 18, vx: 0, vy: -13, r: 6.5, dmg: dmg * 1.3, color: '#34d399', homing: false });
+        if (player.spreadTimer > 0) {
+          bullets.push({ x: player.x - 14, y: player.y - 8, vx: -1.2, vy: -12.5, r: 4.5, dmg: dmg * 0.8, color: '#a7f3d0', homing: false });
+          bullets.push({ x: player.x + 14, y: player.y - 8, vx: 1.2, vy: -12.5, r: 4.5, dmg: dmg * 0.8, color: '#a7f3d0', homing: false });
+        }
       }
     }
 
-    // 敵の出現ロジック
     function spawnEnemy() {
-      const rand = Math.random();
+      if (state.boss || state.warning > 0) return;
+      const r = Math.random();
       let type = 'normal';
-      if (wave >= 2 && rand < 0.25) type = 'fast';
-      if (wave >= 3 && rand > 0.82) type = 'heavy';
+      if (state.wave >= 2 && r < 0.25) type = 'fast';
+      else if (state.wave >= 2 && r < 0.48) type = 'shooter';
+      else if (state.wave >= 3 && r > 0.84) type = 'heavy';
 
+      const hpScale = 1 + Math.floor(state.wave / 3);
       if (type === 'normal') {
-        enemies.push({
-          type,
-          x: Math.random() * (W - 50) + 25,
-          y: -25,
-          r: 16,
-          hp: 1 + Math.floor(wave / 4),
-          maxHp: 1 + Math.floor(wave / 4),
-          vx: 0,
-          vy: 2.3 + Math.min(wave * 0.2, 2.5),
-          score: 100,
-          color: '#ff4757'
-        });
+        enemies.push({ type, x: Math.random() * (W - 50) + 25, y: -25, r: 16, hp: hpScale, maxHp: hpScale, vx: 0, vy: 2.3 + Math.min(state.wave * 0.15, 2.2), score: 100, cr: 15, color: '#fb7185', hitFlash: 0 });
       } else if (type === 'fast') {
-        enemies.push({
-          type,
-          x: Math.random() * (W - 60) + 30,
-          y: -25,
-          r: 13,
-          hp: 1,
-          maxHp: 1,
-          vx: (Math.random() < 0.5 ? -1 : 1) * 2.5,
-          vy: 3.8 + Math.min(wave * 0.15, 2),
-          score: 150,
-          color: '#ffa502'
-        });
-      } else if (type === 'heavy') {
-        const hp = 5 + wave;
-        enemies.push({
-          type,
-          x: Math.random() * (W - 80) + 40,
-          y: -35,
-          r: 26,
-          hp,
-          maxHp: hp,
-          vx: 0,
-          vy: 1.3,
-          score: 400,
-          color: '#a55eea'
-        });
+        enemies.push({ type, x: Math.random() * (W - 60) + 30, y: -25, r: 13, hp: 1, maxHp: 1, vx: (Math.random() < 0.5 ? -1 : 1) * 2.8, vy: 3.8 + Math.min(state.wave * 0.15, 2), score: 150, cr: 20, color: '#fbbf24', hitFlash: 0 });
+      } else if (type === 'shooter') {
+        enemies.push({ type, x: Math.random() * (W - 60) + 30, y: -25, r: 15, hp: hpScale + 1, maxHp: hpScale + 1, vx: 0, vy: 1.8, cd: 45, score: 200, cr: 25, color: '#60a5fa', hitFlash: 0 });
+      } else {
+        const hp = 5 + state.wave * 2;
+        enemies.push({ type, x: Math.random() * (W - 80) + 40, y: -35, r: 26, hp, maxHp: hp, vx: 0, vy: 1.2, score: 450, cr: 45, color: '#a78bfa', hitFlash: 0 });
       }
     }
 
-    function damagePlayer() {
-      if (player.invincible > 0) return;
+    function spawnBoss() {
+      const hp = 70 + state.wave * 28;
+      state.boss = {
+        x: W / 2,
+        y: -70,
+        targetY: 118,
+        r: 44,
+        hp,
+        maxHp: hp,
+        vx: 1.7,
+        timer: 0,
+        hitFlash: 0
+      };
+    }
+
+    function hurtPlayer() {
+      if (player.inv > 0 || state.odTimer > 0 || state.mode !== 'PLAYING') return;
       player.hp--;
-      player.invincible = 90;
-      player.powerTimer = 0;
-      shakeTime = 15;
-      createExplosion(player.x, player.y, '#00f0ff', 24);
+      player.inv = 95;
+      player.spreadTimer = 0;
+      state.combo = 0;
+      state.shake = 18;
+      state.flash = 0.45;
+      Sound.damage();
+      spawnExplosion(player.x, player.y, '#00f0ff', 24);
 
       if (player.hp <= 0) {
-        gameState = 'GAMEOVER';
-        if (score > highScore) {
-          highScore = score;
-          localStorage.setItem('starStrikerHighScore', highScore);
-        }
+        state.mode = 'GAMEOVER';
+        pointerDown = false;
+        if (state.score > state.highScore) state.highScore = state.score;
+        const earned = Math.floor(state.score / 25) + state.grazeCount * 5;
+        state.credits += earned;
+        persistSave();
+        document.getElementById('finalStats').innerHTML =
+          `SCORE: <b>${state.score}</b> (BEST: ${state.highScore})<br>` +
+          `WAVE: <b>${state.wave}</b> | GRAZE: <b>${state.grazeCount}</b><br>` +
+          `EARNED CREDITS: <b style="color:#38bdf8">+${earned} CR</b>`;
+        gameOverOverlay.classList.add('active');
       }
     }
 
-    // メイン更新処理
-    function update() {
-      frame++;
-
-      // 背景の星スクロール
-      stars.forEach(s => {
-        s.y += s.speed * (gameState === 'PLAYING' ? 1.4 : 0.6);
-        if (s.y > H) {
-          s.y = 0;
-          s.x = Math.random() * W;
+    function findHomingTarget(bx, by) {
+      if (state.boss && state.boss.hp > 0) return state.boss;
+      let best = null;
+      let bestDist = Infinity;
+      for (const e of enemies) {
+        if (e.hp <= 0 || e.y < 0) continue;
+        const d = Math.hypot(e.x - bx, e.y - by);
+        if (d < bestDist) {
+          bestDist = d;
+          best = e;
         }
+      }
+      return best;
+    }
+
+    // --- メインループ更新 ---
+    function update() {
+      if (state.mode === 'PAUSED') return;
+      state.frame++;
+
+      const starMult = state.mode === 'PLAYING' ? (state.odTimer > 0 ? 2.8 : 1.5) : 0.6;
+      stars.forEach(s => {
+        s.y += s.v * starMult;
+        if (s.y > H) { s.y = 0; s.x = Math.random() * W; }
       });
 
-      // パーティクル更新
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.life -= p.decay;
+        p.x += p.vx; p.y += p.vy; p.life -= p.decay;
         if (p.life <= 0) particles.splice(i, 1);
       }
-
-      if (shakeTime > 0) shakeTime--;
-      if (gameState !== 'PLAYING') return;
-
-      // ウェーブ進行（スコアに応じて難易度上昇）
-      wave = 1 + Math.floor(score / 1500);
-
-      // キーボード移動対応
-      if (keys['ArrowLeft']) player.x = Math.max(22, player.x - 5);
-      if (keys['ArrowRight']) player.x = Math.min(W - 22, player.x + 5);
-      if (keys['ArrowUp']) player.y = Math.max(60, player.y - 5);
-      if (keys['ArrowDown']) player.y = Math.min(H - 30, player.y + 5);
-
-      // タップ中またはスペースキーで自動連射
-      if (player.fireCooldown > 0) player.fireCooldown--;
-      if (isPointerDown || keys['Space']) {
-        firePlayerBullets();
+      for (let i = texts.length - 1; i >= 0; i--) {
+        const t = texts[i];
+        t.y += t.vy; t.life -= 0.022;
+        if (t.life <= 0) texts.splice(i, 1);
       }
 
-      if (player.invincible > 0) player.invincible--;
-      if (player.powerTimer > 0) player.powerTimer--;
+      if (state.shake > 0) state.shake--;
+      if (state.flash > 0) state.flash = Math.max(0, state.flash - 0.04);
+      if (state.mode !== 'PLAYING') return;
 
-      // 敵スポーン頻度
-      const spawnInterval = Math.max(22, 55 - wave * 3);
-      if (frame % spawnInterval === 0) {
-        spawnEnemy();
+      if (state.odTimer > 0) state.odTimer--;
+      if (state.combo > 0) {
+        state.comboTimer--;
+        if (state.comboTimer <= 0) state.combo = 0;
       }
 
-      // 弾の移動
-      for (let i = bullets.length - 1; i >= 0; i--) {
-        const b = bullets[i];
-        b.x += b.vx;
-        b.y += b.vy;
-        if (b.y < -20 || b.x < -20 || b.x > W + 20) {
-          bullets.splice(i, 1);
+      if (!state.boss) {
+        state.wave = 1 + Math.floor(state.score / 1800);
+        if (state.wave >= state.nextBossWave && state.warning === 0) {
+          state.warning = 110;
         }
       }
+      if (state.warning > 0) {
+        state.warning--;
+        if (state.warning === 0) spawnBoss();
+      }
 
-      // アイテム移動＆取得判定
+      const sp = SHIPS[state.selectedShip].speedMult * 5.2;
+      let moveX = 0;
+      if (keys['ArrowLeft'] || keys['KeyA']) moveX -= sp;
+      if (keys['ArrowRight'] || keys['KeyD']) moveX += sp;
+      if (keys['ArrowUp'] || keys['KeyW']) player.y = Math.max(60, player.y - sp);
+      if (keys['ArrowDown'] || keys['KeyS']) player.y = Math.min(H - 28, player.y + sp);
+      if (moveX !== 0) {
+        player.x = Math.max(20, Math.min(W - 20, player.x + moveX));
+        player.vx = moveX;
+      } else if (!pointerDown) {
+        player.vx *= 0.7;
+      }
+
+      if (player.cd > 0) player.cd--;
+      if (pointerDown || keys['Space'] || state.odTimer > 0) fireWeapon();
+      if (player.inv > 0) player.inv--;
+      if (player.spreadTimer > 0) player.spreadTimer--;
+
+      const interval = Math.max(20, 52 - state.wave * 3);
+      if (state.frame % interval === 0) spawnEnemy();
+
+      // 自機弾
+      for (let i = bullets.length - 1; i >= 0; i--) {
+        const b = bullets[i];
+        if (b.homing) {
+          const target = findHomingTarget(b.x, b.y);
+          if (target) {
+            const ang = Math.atan2(target.y - b.y, target.x - b.x);
+            b.vx += Math.cos(ang) * 0.7;
+            b.vy += Math.sin(ang) * 0.7;
+            const spd = Math.hypot(b.vx, b.vy) || 1;
+            b.vx = (b.vx / spd) * 12;
+            b.vy = (b.vy / spd) * 12;
+          }
+        }
+        b.x += b.vx; b.y += b.vy;
+        if (b.y < -25 || b.y > H + 25 || b.x < -25 || b.x > W + 25) bullets.splice(i, 1);
+      }
+
+      // 敵弾＆グレイズ判定
+      for (let i = enemyBullets.length - 1; i >= 0; i--) {
+        const eb = enemyBullets[i];
+        eb.x += eb.vx; eb.y += eb.vy;
+        const dist = Math.hypot(player.x - eb.x, player.y - eb.y);
+
+        if (dist < player.r + eb.r - 2) {
+          enemyBullets.splice(i, 1);
+          hurtPlayer();
+          if (state.mode !== 'PLAYING') return;
+          continue;
+        }
+
+        // グレイズ（かすり）判定
+        if (!eb.grazed && dist < player.grazeR + eb.r) {
+          eb.grazed = true;
+          state.grazeCount++;
+          state.score += 50;
+          addOverdrive(6);
+          Sound.graze();
+          spawnExplosion(eb.x, eb.y, '#00f0ff', 4);
+          addText(player.x, player.y - 24, 'GRAZE +50', '#00f0ff', 11);
+        }
+
+        if (eb.y > H + 25 || eb.y < -25 || eb.x < -25 || eb.x > W + 25) enemyBullets.splice(i, 1);
+      }
+
+      // アイテム
       for (let i = items.length - 1; i >= 0; i--) {
         const it = items[i];
         it.y += it.vy;
-        const dist = Math.hypot(player.x - it.x, player.y - it.y);
-        if (dist < player.radius + it.r) {
-          player.powerTimer = 420; // 約7秒間パワーアップ
-          score += 200;
-          createExplosion(it.x, it.y, '#2ed573', 12);
+        if (Math.hypot(player.x - it.x, player.y - it.y) < player.r + it.r + 6) {
+          Sound.powerup();
+          addOverdrive(10);
+          if (it.type === 'S') {
+            player.spreadTimer = 460;
+            addText(it.x, it.y, 'SPREAD UP!', '#34d399', 14);
+          } else if (it.type === 'H') {
+            if (player.hp < player.maxHp) { player.hp++; addText(it.x, it.y, 'HP +1', '#fb7185', 14); }
+            else { state.credits += 60; addText(it.x, it.y, '+60 CR', '#38bdf8', 14); }
+          } else if (it.type === 'B') {
+            player.bombs++;
+            addText(it.x, it.y, 'BOMB +1', '#fbbf24', 14);
+          }
+          state.score += 200;
           items.splice(i, 1);
           continue;
         }
-        if (it.y > H + 20) items.splice(i, 1);
+        if (it.y > H + 25) items.splice(i, 1);
       }
 
-      // 敵の移動＆当たり判定
-      for (let i = enemies.length - 1; i >= 0; i--) {
-        const e = enemies[i];
-        e.x += e.vx;
-        e.y += e.vy;
+      // ボス処理（HP50%以下で発狂フェーズ移行）
+      if (state.boss) {
+        const b = state.boss;
+        if (b.hitFlash > 0) b.hitFlash--;
+        const isEnraged = b.hp < b.maxHp * 0.5;
 
-        // 高速敵は壁で反射
-        if (e.type === 'fast' && (e.x < e.r + 10 || e.x > W - e.r - 10)) {
-          e.vx *= -1;
-        }
+        if (b.y < b.targetY) b.y += 1.6;
+        else {
+          b.x += b.vx * (isEnraged ? 1.45 : 1.0);
+          if (b.x < b.r + 18 || b.x > W - b.r - 18) b.vx *= -1;
+          b.timer++;
 
-        // 自機との衝突
-        const distPlayer = Math.hypot(player.x - e.x, player.y - e.y);
-        if (distPlayer < player.radius + e.r - 4) {
-          damagePlayer();
-          if (e.type !== 'heavy') {
-            createExplosion(e.x, e.y, e.color, 14);
-            enemies.splice(i, 1);
-            continue;
+          const fanInterval = isEnraged ? 38 : 52;
+          if (b.timer % fanInterval === 0) {
+            const spread = isEnraged ? 3 : 2;
+            for (let k = -spread; k <= spread; k++) {
+              const a = Math.PI / 2 + k * 0.22;
+              enemyBullets.push({ x: b.x, y: b.y + 24, vx: Math.cos(a) * 3.5, vy: Math.sin(a) * 3.5, r: 5, color: '#fb7185' });
+            }
+          }
+          const spiralInterval = isEnraged ? 14 : 22;
+          if (b.timer % spiralInterval === 0) {
+            const a = b.timer * 0.24;
+            enemyBullets.push({ x: b.x, y: b.y, vx: Math.cos(a) * 3.2, vy: Math.sin(a) * 3.2, r: 4.5, color: '#c084fc' });
           }
         }
 
-        // 弾との衝突
-        let destroyed = false;
+        if (state.boss && Math.hypot(player.x - b.x, player.y - b.y) < player.r + b.r - 6) {
+          hurtPlayer();
+          if (state.mode !== 'PLAYING') return;
+        }
+
         for (let j = bullets.length - 1; j >= 0; j--) {
-          const b = bullets[j];
-          const distBullet = Math.hypot(b.x - e.x, b.y - e.y);
-          if (distBullet < e.r + b.r) {
+          if (!state.boss) break;
+          const bl = bullets[j];
+          if (Math.hypot(bl.x - b.x, bl.y - b.y) < b.r + bl.r) {
             bullets.splice(j, 1);
-            e.hp--;
-            createExplosion(b.x, b.y, '#fff', 4);
-
-            if (e.hp <= 0) {
-              score += e.score;
-              createExplosion(e.x, e.y, e.color, e.type === 'heavy' ? 28 : 16);
-              if (e.type === 'heavy') shakeTime = 8;
-
-              // 一定確率でパワーアップアイテムをドロップ
-              if (Math.random() < (e.type === 'heavy' ? 0.5 : 0.12)) {
-                items.push({ x: e.x, y: e.y, r: 12, vy: 2.2 });
-              }
-
-              enemies.splice(i, 1);
-              destroyed = true;
+            b.hp -= bl.dmg;
+            b.hitFlash = 2;
+            Sound.hit();
+            spawnExplosion(bl.x, bl.y, '#fff', 3);
+            if (b.hp <= 0) {
+              defeatBoss(b);
               break;
             }
           }
         }
-        if (destroyed) continue;
+      }
 
-        if (e.y > H + 40) {
+      // 雑魚敵処理
+      for (let i = enemies.length - 1; i >= 0; i--) {
+        const e = enemies[i];
+        if (e.hitFlash > 0) e.hitFlash--;
+        e.x += e.vx; e.y += e.vy;
+        if (e.type === 'fast' && (e.x < e.r + 10 || e.x > W - e.r - 10)) e.vx *= -1;
+
+        if (e.type === 'shooter') {
+          e.cd--;
+          if (e.cd <= 0 && e.y > 20 && e.y < H - 150) {
+            e.cd = 90;
+            const a = Math.atan2(player.y - e.y, player.x - e.x);
+            enemyBullets.push({ x: e.x, y: e.y + 10, vx: Math.cos(a) * 3.6, vy: Math.sin(a) * 3.6, r: 4.5, color: '#60a5fa' });
+          }
+        }
+
+        if (Math.hypot(player.x - e.x, player.y - e.y) < player.r + e.r - 4) {
+          if (state.odTimer > 0) {
+            // オーバードライブ中は体当たりで粉砕
+            e.hp = 0;
+          } else {
+            hurtPlayer();
+            if (state.mode !== 'PLAYING') return;
+            if (e.type !== 'heavy') { spawnExplosion(e.x, e.y, e.color, 14); enemies.splice(i, 1); continue; }
+          }
+        }
+
+        let dead = false;
+        if (e.hp <= 0) {
+          // OD体当たり撃破
+          Sound.explode();
+          state.score += e.score;
+          state.credits += e.cr;
+          spawnExplosion(e.x, e.y, e.color, 16);
           enemies.splice(i, 1);
+          continue;
         }
-      }
-    }
 
-    // 自機（戦闘機デザイン）の描画
-    function drawPlayer() {
-      if (player.invincible > 0 && Math.floor(frame / 4) % 2 === 0) return;
+        for (let j = bullets.length - 1; j >= 0; j--) {
+          const bl = bullets[j];
+          if (Math.hypot(bl.x - e.x, bl.y - e.y) < e.r + bl.r) {
+            bullets.splice(j, 1);
+            e.hp -= bl.dmg;
+            e.hitFlash = 2;
+            Sound.hit();
+            spawnExplosion(bl.x, bl.y, '#fff', 3);
 
-      ctx.save();
-      ctx.translate(player.x, player.y);
+            if (e.hp <= 0) {
+              Sound.explode();
+              state.combo++;
+              state.comboTimer = 150;
+              addOverdrive(e.type === 'heavy' ? 14 : 5);
+              const mult = 1 + Math.min(state.combo * 0.1, 2.0);
+              const pts = Math.round(e.score * mult);
+              state.score += pts;
+              state.credits += e.cr;
+              spawnExplosion(e.x, e.y, e.color, e.type === 'heavy' ? 26 : 15);
+              addText(e.x, e.y - 8, state.combo >= 2 ? `+${pts} (${state.combo}x)` : `+${pts}`, '#38bdf8', 12);
 
-      // エンジン噴射炎
-      const flameLen = 14 + Math.random() * 8;
-      ctx.fillStyle = player.powerTimer > 0 ? '#2ed573' : '#00a8ff';
-      ctx.beginPath();
-      ctx.moveTo(-6, 14);
-      ctx.lineTo(0, 14 + flameLen);
-      ctx.lineTo(6, 14);
-      ctx.closePath();
-      ctx.fill();
-
-      // 主翼
-      ctx.fillStyle = '#0097e6';
-      ctx.beginPath();
-      ctx.moveTo(0, -10);
-      ctx.lineTo(22, 14);
-      ctx.lineTo(0, 8);
-      ctx.lineTo(-22, 14);
-      ctx.closePath();
-      ctx.fill();
-
-      // 機体本体
-      ctx.fillStyle = '#f5f6fa';
-      ctx.beginPath();
-      ctx.moveTo(0, -22);
-      ctx.lineTo(8, 12);
-      ctx.lineTo(0, 16);
-      ctx.lineTo(-8, 12);
-      ctx.closePath();
-      ctx.fill();
-
-      // コックピット
-      ctx.fillStyle = '#00f0ff';
-      ctx.beginPath();
-      ctx.ellipse(0, -3, 3.5, 7, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // パワーアップ時のオーラリング
-      if (player.powerTimer > 0) {
-        ctx.strokeStyle = 'rgba(46, 213, 115, 0.6)';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(0, 0, 26 + Math.sin(frame * 0.2) * 2, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-
-      ctx.restore();
-    }
-
-    // 敵機の描画
-    function drawEnemy(e) {
-      ctx.save();
-      ctx.translate(e.x, e.y);
-      ctx.fillStyle = e.color;
-
-      if (e.type === 'normal') {
-        ctx.beginPath();
-        ctx.moveTo(0, e.r);
-        ctx.lineTo(e.r, -e.r * 0.7);
-        ctx.lineTo(0, -e.r * 0.3);
-        ctx.lineTo(-e.r, -e.r * 0.7);
-        ctx.closePath();
-        ctx.fill();
-      } else if (e.type === 'fast') {
-        ctx.beginPath();
-        ctx.moveTo(0, e.r + 4);
-        ctx.lineTo(e.r, -e.r);
-        ctx.lineTo(-e.r, -e.r);
-        ctx.closePath();
-        ctx.fill();
-      } else if (e.type === 'heavy') {
-        // 六角形の重装甲機
-        ctx.beginPath();
-        for (let i = 0; i < 6; i++) {
-          const ang = (Math.PI / 3) * i;
-          const px = Math.cos(ang) * e.r;
-          const py = Math.sin(ang) * e.r;
-          if (i === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
+              if (Math.random() < (e.type === 'heavy' ? 0.55 : 0.15)) {
+                const pick = Math.random();
+                const it = pick < 0.5 ? { type: 'S', color: '#34d399' } : pick < 0.8 ? { type: 'H', color: '#fb7185' } : { type: 'B', color: '#fbbf24' };
+                items.push({ x: e.x, y: e.y, r: 13, vy: 2.2, ...it });
+              }
+              enemies.splice(i, 1);
+              dead = true;
+              break;
+            }
+          }
         }
-        ctx.closePath();
-        ctx.fill();
-
-        // HPバー表示
-        const barW = 36;
-        ctx.fillStyle = 'rgba(0,0,0,0.6)';
-        ctx.fillRect(-barW / 2, -e.r - 10, barW, 5);
-        ctx.fillStyle = '#2ed573';
-        ctx.fillRect(-barW / 2, -e.r - 10, barW * (e.hp / e.maxHp), 5);
+        if (dead) continue;
+        if (e.y > H + 40) enemies.splice(i, 1);
       }
 
-      ctx.restore();
+      // HUD反映
+      document.getElementById('hudScore').textContent = `SCORE: ${state.score}`;
+      document.getElementById('hudWave').textContent = `WAVE ${state.wave} | CR: ${state.credits}` + (state.combo >= 2 ? ` | ${state.combo} COMBO` : '');
+      document.getElementById('hudHp').textContent = '❤️'.repeat(Math.max(0, player.hp)) + '🖤'.repeat(Math.max(0, player.maxHp - player.hp));
+      document.getElementById('hudBomb').textContent = `BOMB: ${player.bombs} [B]`;
+
+      const odFill = document.getElementById('odFill');
+      const odLabel = document.getElementById('odLabel');
+      if (state.odTimer > 0) {
+        const pct = Math.round((state.odTimer / 360) * 100);
+        odFill.style.width = `${pct}%`;
+        odLabel.textContent = `🔥 OVERDRIVE ACTIVE (${(state.odTimer / 60).toFixed(1)}s) 🔥`;
+        odLabel.style.color = '#fbbf24';
+      } else {
+        odFill.style.width = `${state.odGauge}%`;
+        odLabel.textContent = `OVERDRIVE ${Math.floor(state.odGauge)}% (GRAZE: ${state.grazeCount})`;
+        odLabel.style.color = '#38bdf8';
+      }
     }
 
-    // 描画処理
+    // --- 描画処理 ---
     function draw() {
       ctx.save();
-
-      // 被弾時の画面シェイク
-      if (shakeTime > 0) {
-        const sx = (Math.random() - 0.5) * 10;
-        const sy = (Math.random() - 0.5) * 10;
-        ctx.translate(sx, sy);
-      }
-
+      if (state.shake > 0) ctx.translate((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10);
       ctx.clearRect(0, 0, W, H);
 
-      // 星の描画
+      // 星背景
       stars.forEach(s => {
-        ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha})`;
-        ctx.fillRect(s.x, s.y, s.size, s.size);
+        ctx.fillStyle = state.odTimer > 0 ? `rgba(251, 191, 36, ${s.a})` : `rgba(255,255,255,${s.a})`;
+        ctx.fillRect(s.x, s.y, s.s, state.odTimer > 0 ? s.s * 3.5 : s.s);
       });
 
-      // アイテム描画
+      // アイテム
       items.forEach(it => {
-        ctx.fillStyle = '#2ed573';
+        ctx.fillStyle = it.color;
         ctx.beginPath();
         ctx.arc(it.x, it.y, it.r, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = '#05070d';
-        ctx.font = 'bold 13px sans-serif';
+        ctx.font = 'bold 12px sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('W', it.x, it.y + 1);
+        ctx.fillText(it.type, it.x, it.y + 1);
       });
 
-      // 弾の描画
+      // 自機弾
       bullets.forEach(b => {
         ctx.fillStyle = b.color;
         ctx.beginPath();
-        ctx.ellipse(b.x, b.y, b.r * 0.8, b.r * 2.2, 0, 0, Math.PI * 2);
+        ctx.ellipse(b.x, b.y, b.r * 0.85, b.r * 1.9, 0, 0, Math.PI * 2);
         ctx.fill();
       });
 
-      // 敵の描画
-      enemies.forEach(drawEnemy);
+      // 雑魚敵描画（タイプ別シルエット＋HPバー）
+      enemies.forEach(e => {
+        ctx.save();
+        ctx.translate(e.x, e.y);
+        ctx.fillStyle = e.hitFlash > 0 ? '#ffffff' : e.color;
 
-      // 自機描画
-      if (gameState === 'PLAYING') {
-        drawPlayer();
+        if (e.type === 'heavy') {
+          ctx.beginPath();
+          for (let i = 0; i < 6; i++) {
+            const a = (Math.PI / 3) * i;
+            const px = Math.cos(a) * e.r, py = Math.sin(a) * e.r;
+            i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fill();
+          // HPゲージ
+          const bw = 34;
+          ctx.fillStyle = 'rgba(0,0,0,0.65)';
+          ctx.fillRect(-bw / 2, -e.r - 9, bw, 4);
+          ctx.fillStyle = '#34d399';
+          ctx.fillRect(-bw / 2, -e.r - 9, bw * Math.max(0, e.hp / e.maxHp), 4);
+        } else if (e.type === 'shooter') {
+          ctx.beginPath();
+          ctx.moveTo(0, e.r);
+          ctx.lineTo(e.r, 0);
+          ctx.lineTo(0, -e.r);
+          ctx.lineTo(-e.r, 0);
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(0, e.r);
+          ctx.lineTo(e.r, -e.r * 0.7);
+          ctx.lineTo(0, -e.r * 0.25);
+          ctx.lineTo(-e.r, -e.r * 0.7);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      });
+
+      // ボス描画
+      if (state.boss) {
+        const b = state.boss;
+        const isEnraged = b.hp < b.maxHp * 0.5;
+        ctx.save();
+        ctx.translate(b.x, b.y);
+        ctx.fillStyle = b.hitFlash > 0 ? '#fff' : '#1e293b';
+        ctx.strokeStyle = isEnraged ? '#fbbf24' : '#fb7185';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const a = (Math.PI / 4) * i + state.frame * (isEnraged ? 0.03 : 0.015);
+          const px = Math.cos(a) * b.r, py = Math.sin(a) * b.r;
+          i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = isEnraged ? '#fbbf24' : '#fb7185';
+        ctx.beginPath();
+        ctx.arc(0, 0, 16 + Math.sin(state.frame * 0.2) * 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        const bw = W - 60;
+        ctx.fillStyle = 'rgba(0,0,0,0.7)';
+        ctx.fillRect(30, 76, bw, 8);
+        ctx.fillStyle = isEnraged ? '#fbbf24' : '#fb7185';
+        ctx.fillRect(30, 76, bw * Math.max(0, b.hp / b.maxHp), 8);
       }
 
-      // パーティクル描画
+      // 敵弾
+      enemyBullets.forEach(eb => {
+        ctx.fillStyle = eb.color;
+        ctx.beginPath();
+        ctx.arc(eb.x, eb.y, eb.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.beginPath();
+        ctx.arc(eb.x, eb.y, eb.r * 0.42, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 自機描画
+      if (state.mode === 'PLAYING' && !(player.inv > 0 && Math.floor(state.frame / 4) % 2 === 0)) {
+        const ship = SHIPS[state.selectedShip];
+        ctx.save();
+        ctx.translate(player.x, player.y);
+
+        // 移動方向に応じた軽い傾き演出
+        const tilt = Math.max(-0.22, Math.min(0.22, player.vx * 0.025));
+        ctx.rotate(tilt);
+
+        // グレイズ判定サークル（極薄）
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(0, 0, player.grazeR, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // エンジン推進炎
+        const flame = 12 + Math.random() * 8 + (state.odTimer > 0 ? 10 : 0);
+        ctx.fillStyle = state.odTimer > 0 ? '#fbbf24' : ship.color;
+        ctx.beginPath();
+        ctx.moveTo(-5, 11);
+        ctx.lineTo(0, 11 + flame);
+        ctx.lineTo(5, 11);
+        ctx.closePath();
+        ctx.fill();
+
+        // 機体本体
+        ctx.fillStyle = state.odTimer > 0 ? '#fde047' : ship.color;
+        ctx.beginPath();
+        ctx.moveTo(0, -20);
+        ctx.lineTo(20, 14);
+        ctx.lineTo(0, 8);
+        ctx.lineTo(-20, 14);
+        ctx.closePath();
+        ctx.fill();
+
+        // コア（当たり判定の中心）
+        ctx.fillStyle = '#fff';
+        ctx.beginPath();
+        ctx.arc(0, -2, 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        // オーバードライブ・シールドオーラ
+        if (state.odTimer > 0) {
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.75)';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(0, 0, 26 + Math.sin(state.frame * 0.3) * 3, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // パーティクル
       particles.forEach(p => {
         ctx.globalAlpha = Math.max(0, p.life);
         ctx.fillStyle = p.color;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         ctx.fill();
       });
       ctx.globalAlpha = 1;
 
-      // 上部HUD（スコア・ライフ・WAVE）
-      ctx.fillStyle = '#fff';
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'top';
-      ctx.font = 'bold 18px sans-serif';
-      ctx.fillText(`SCORE: ${score}`, 14, 14);
-
-      ctx.font = '13px sans-serif';
-      ctx.fillStyle = '#a4b0be';
-      ctx.fillText(`WAVE ${wave}`, 14, 38);
-
-      // ライフ（ハート表示）
-      ctx.textAlign = 'right';
-      ctx.font = '20px sans-serif';
-      let hearts = '';
-      for (let i = 0; i < player.maxHp; i++) {
-        hearts += i < player.hp ? '❤️' : '🖤';
-      }
-      ctx.fillText(hearts, W - 14, 14);
-
-      // パワーアップ残り時間バー
-      if (gameState === 'PLAYING' && player.powerTimer > 0) {
-        const ratio = player.powerTimer / 420;
-        ctx.fillStyle = 'rgba(46, 213, 115, 0.3)';
-        ctx.fillRect(W - 114, 42, 100, 6);
-        ctx.fillStyle = '#2ed573';
-        ctx.fillRect(W - 114, 42, 100 * ratio, 6);
-      }
-
-      // タイトル画面オーバーレイ
-      if (gameState === 'TITLE') {
-        ctx.fillStyle = 'rgba(5, 7, 13, 0.65)';
-        ctx.fillRect(0, 0, W, H);
-
+      // フローティングテキスト
+      texts.forEach(t => {
+        ctx.globalAlpha = Math.max(0, t.life);
+        ctx.fillStyle = t.color;
+        ctx.font = `bold ${t.size}px sans-serif`;
         ctx.textAlign = 'center';
-        ctx.fillStyle = '#00f0ff';
-        ctx.font = 'bold 36px sans-serif';
-        ctx.fillText('STAR STRIKER', W / 2, H * 0.34);
+        ctx.fillText(t.text, t.x, t.y);
+      });
+      ctx.globalAlpha = 1;
 
-        ctx.fillStyle = '#dfe4ea';
-        ctx.font = '15px sans-serif';
-        ctx.fillText('指でスライドして移動 ／ 押している間連射', W / 2, H * 0.44);
-
-        if (highScore > 0) {
-          ctx.fillStyle = '#ffa502';
-          ctx.font = 'bold 16px sans-serif';
-          ctx.fillText(`BEST SCORE: ${highScore}`, W / 2, H * 0.51);
-        }
-
-        const pulse = 0.6 + Math.sin(frame * 0.08) * 0.4;
-        ctx.fillStyle = `rgba(255, 255, 255, ${pulse})`;
-        ctx.font = 'bold 22px sans-serif';
-        ctx.fillText('TAP TO START', W / 2, H * 0.64);
+      if (state.warning > 0 && Math.floor(state.frame / 8) % 2 === 0) {
+        ctx.fillStyle = '#fb7185';
+        ctx.font = 'bold 26px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('⚠️ BOSS WARNING ⚠️', W / 2, H * 0.38);
       }
 
-      // ゲームオーバー画面オーバーレイ
-      if (gameState === 'GAMEOVER') {
-        ctx.fillStyle = 'rgba(5, 7, 13, 0.75)';
+      if (state.flash > 0) {
+        ctx.fillStyle = `rgba(255,255,255,${state.flash})`;
         ctx.fillRect(0, 0, W, H);
-
-        ctx.textAlign = 'center';
-        ctx.fillStyle = '#ff4757';
-        ctx.font = 'bold 38px sans-serif';
-        ctx.fillText('GAME OVER', W / 2, H * 0.34);
-
-        ctx.fillStyle = '#fff';
-        ctx.font = 'bold 22px sans-serif';
-        ctx.fillText(`SCORE: ${score}`, W / 2, H * 0.44);
-
-        ctx.fillStyle = '#ffa502';
-        ctx.font = 'bold 16px sans-serif';
-        ctx.fillText(`BEST: ${highScore}`, W / 2, H * 0.50);
-
-        const pulse = 0.6 + Math.sin(frame * 0.08) * 0.4;
-        ctx.fillStyle = `rgba(0, 240, 255, ${pulse})`;
-        ctx.font = 'bold 20px sans-serif';
-        ctx.fillText('TAP TO RETRY', W / 2, H * 0.63);
       }
 
       ctx.restore();
     }
 
+    renderHangar();
     function loop() {
       update();
       draw();
